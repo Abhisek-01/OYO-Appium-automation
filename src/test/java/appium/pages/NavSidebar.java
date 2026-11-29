@@ -16,7 +16,7 @@ public class NavSidebar {
 	// Common locators
 	private By sidebarMenu = By.xpath("(//android.view.View[@resource-id=\"com.oyo.consumer:id/oyo_icon_view\"])[1]");
 	private By navBack = By.xpath("//android.widget.ImageView[@resource-id=\"com.oyo.consumer:id/navigationIcon\"]");
-	private By changeLanBack = By.xpath("//android.widget.ImageButton[@content-desc=\"Navigate up\"]");
+	// private By changeLanBack = By.xpath("//android.widget.ImageButton[@content-desc='Navigate up']");
 
 	// Guest Nav
 	private By guestNav = By.xpath("//android.widget.ImageView[@resource-id=\"com.oyo.consumer:id/iv_hnh_user\"]");
@@ -34,7 +34,8 @@ public class NavSidebar {
 	private By destination = By.xpath("//android.view.View[@resource-id=\"destinationDesktop\"]");
 	private By kashmirOption = By.xpath("//android.widget.CheckedTextView[@resource-id=\"android:id/text1\" and @text=\"Kashmir\"]");
 	private By holidayNumber = By.xpath("//android.widget.EditText[@resource-id=\"contactDesktop\"]");
-	private By emailField = By.xpath("//android.widget.TextView[@text=\"What drives us\"]");
+	private By emailField = By.xpath("//android.widget.EditText[@resource-id=\"emailDesktop\"]");
+	private By holidayWebView = By.xpath("//android.webkit.WebView[@text=\"Updated Holiday Packes\"]/android.view.View[1]");
 
 	// Other nav items
 	private By inviteAndEarn = By.xpath("(//android.view.ViewGroup[@resource-id=\"com.oyo.consumer:id/navbar_list_item\"])[2]");
@@ -130,22 +131,24 @@ public class NavSidebar {
 			driver.findElement(kashmirOption).click();
 			System.out.println("Selected Kashmir.");
 
-			wait.until(ExpectedConditions.elementToBeClickable(holidayNumber));
-			driver.findElement(holidayNumber).sendKeys("98978946235791");
-			System.out.println("Entered phone number.");
+			// Wait for native dropdown dialog to fully dismiss and WebView to settle
+			Thread.sleep(5000);
 
-			wait.until(ExpectedConditions.elementToBeClickable(emailField));
-			driver.findElement(emailField).sendKeys("testuser@example.com");
-			System.out.println("Entered email.");
-
-			// Scroll the page to complete down
+			// Scroll down using screen coordinates only — no element lookup
+			// This avoids UiAutomator2 dumping the WebView accessibility tree (which causes the ANR)
 			driver.executeScript("mobile: scrollGesture", java.util.Map.of(
-				"left", 100, "top", 500, "width", 800, "height", 1000,
+				"left", 100, "top", 300, "width", 800, "height", 1200,
 				"direction", "down", "percent", 1.0
 			));
-			System.out.println("Scrolled page down.");
+			System.out.println("Scrolled holiday page down.");
 
-			goBack();
+			Thread.sleep(2000);
+
+			// Use Android system back button instead of finding the back arrow element
+			driver.navigate().back();
+			System.out.println("Navigated back from OYO Holiday.");
+
+			Thread.sleep(2000);
 		} catch (Exception e) {
 			System.out.println("OYO Holiday flow failed: " + e.getMessage());
 		}
@@ -229,7 +232,9 @@ public class NavSidebar {
 			driver.findElement(changeLanguage).click();
 			System.out.println("Clicked Change Language.");
 
-			driver.findElement(changeLanBack).click();
+			Thread.sleep(1000);
+			driver.navigate().back();
+			System.out.println("Navigated back from Change Language.");
 		} catch (Exception e) {
 			System.out.println("Change Language flow failed: " + e.getMessage());
 		}

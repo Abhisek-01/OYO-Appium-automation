@@ -23,6 +23,8 @@ public class BaseTest {
         options.setAppPackage("com.oyo.consumer");
         options.setAppActivity("com.oyo.consumer.activity.LauncherActivity");
         options.setCapability("appium:adbExecTimeout", 60000);
+        options.setCapability("appium:newCommandTimeout", 300);
+        options.setCapability("appium:settings[waitForIdleTimeout]", 0);
         
         driver = new AndroidDriver(new URL("http://0.0.0.0:4723"),options);
         
